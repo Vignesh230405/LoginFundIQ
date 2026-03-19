@@ -185,13 +185,7 @@ body {
   pointer-events: none; z-index: 0;
 
   background:
-    /* Central prism bright peak above pyramid apex */
-    radial-gradient(
-      ellipse 20% 35% at 50% 0%,
-      rgba(220, 230, 100, 0.95) 0%,
-      rgba(180, 210,   0, 0.60) 30%,
-      transparent               75%
-    ),
+    
     /* Full-width spectral sweep */
     linear-gradient(
       to right,
