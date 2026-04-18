@@ -167,13 +167,18 @@ export default function Home() {
               : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             }
           </button>
-          {/* ── WIRED NAV BUTTONS ── */}
-          <button className="btn-outline" onClick={() => navigate("/login")}>Log In</button>
-          <button className="btn-fill"    onClick={() => navigate("/signup")}>Sign Up</button>
+          {/* Investor Sign In → /investor-login */}
+          <button className="btn-outline" onClick={() => navigate("/investor-login")}>
+            Investor Sign In
+          </button>
+          {/* Startup Sign In → /startup-login */}
+          <button className="btn-fill" onClick={() => navigate("/startup-login")}>
+            Startup Sign In
+          </button>
         </div>
       </nav>
 
-      {/* ══ HERO — rainbow only, no pyramid ════════════ */}
+      {/* ══ HERO ════════════════════════════════════════ */}
       <section className="hero">
         <div className="hero-rainbow" aria-hidden="true" />
         <div className="hero-content">
@@ -185,14 +190,14 @@ export default function Home() {
             to find, match, and close the right funding — faster.
           </p>
           <div className="hero-ctas">
-            {/* Start Raising → /signup */}
-            <button className="cta-white" onClick={() => navigate("/signup")}>
+            {/* Startup CTA */}
+            <button className="cta-white" onClick={() => navigate("/startup-login")}>
               <IconPlay />
               Start Raising
             </button>
-            {/* Get a Demo → placeholder, wire to demo booking page later */}
-            <button className="cta-dark" onClick={() => navigate("/signup")}>
-              Get a Demo
+            {/* Investor CTA */}
+            <button className="cta-dark" onClick={() => navigate("/investor-login")}>
+              I'm an Investor
             </button>
           </div>
         </div>
@@ -301,8 +306,7 @@ export default function Home() {
             your top three — FundIQ has a mode for every workflow.
           </p>
           <div className="modes-grid">
-            {/* Explore Mode → /signup to access */}
-            <div className="mode-card" onClick={() => navigate("/signup")}>
+            <div className="mode-card" onClick={() => navigate("/startup-login")}>
               <div className="mode-badge"><IconFilter /> EXPLORE MODE</div>
               <div className="mode-title">Browse the Ecosystem</div>
               <p className="mode-desc">A professional directory of investors and startups. Filter by sector, stage, geography, check size, and thesis alignment. Build a curated list on your terms.</p>
@@ -313,8 +317,7 @@ export default function Home() {
               </div>
               <div className="mode-arrow"><IconArrow /></div>
             </div>
-            {/* Sure Shot Mode → /signup to access */}
-            <div className="mode-card" onClick={() => navigate("/signup")}>
+            <div className="mode-card" onClick={() => navigate("/startup-login")}>
               <div className="mode-badge"><IconBolt /> SURE SHOT MODE</div>
               <div className="mode-title">Your Top 3 Matches</div>
               <p className="mode-desc">Skip the noise. FundIQ's compatibility engine surfaces your 3 highest-confidence matches with clear reasoning for every pairing — built for founders and investors who trust data.</p>
@@ -336,13 +339,11 @@ export default function Home() {
           Join the intelligence layer reshaping how startups and capital find each other.
         </p>
         <div className="cta-row">
-          {/* Start for Free → /signup */}
-          <button className="cta-white" onClick={() => navigate("/signup")}>
-            <IconPlay />Start for Free
+          <button className="cta-white" onClick={() => navigate("/startup-login")}>
+            <IconPlay />Start Raising
           </button>
-          {/* Request a Demo → /signup for now */}
-          <button className="cta-dark" onClick={() => navigate("/signup")}>
-            Request a Demo
+          <button className="cta-dark" onClick={() => navigate("/investor-login")}>
+            I'm an Investor
           </button>
         </div>
       </div>

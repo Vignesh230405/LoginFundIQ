@@ -39,9 +39,22 @@ const LIGHT = {
   input:"rgba(0,0,0,0.02)", inputBd:"rgba(0,0,0,0.10)", inputFocus:"rgba(0,0,0,0.22)",
 };
 
-export default function ForgotPassword() {
+/**
+ * role prop: "investor" | "startup"
+ * Routed via:
+ *   /investor-forgot  → <ForgotPassword role="investor" />
+ *   /startup-forgot   → <ForgotPassword role="startup"  />
+ */
+export default function ForgotPassword({ role = "startup" }) {
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
+
+  const isInvestor = role === "investor";
+
+  /* role-specific routes */
+  const loginPath  = isInvestor ? "/investor-login" : "/startup-login";
+  const accentColor = isInvestor ? "#6366f1" : "#22c55e";
+  const roleLabel   = isInvestor ? "Investor"   : "Startup";
 
   const [email,   setEmail]   = useState("");
   const [focus,   setFocus]   = useState(null);
@@ -50,19 +63,19 @@ export default function ForgotPassword() {
 
   const c = theme === "dark" ? DARK : LIGHT;
 
-  /* ── Submit handler → POST /api/auth/forgot-password ── */
+  /* ── Submit → POST /api/auth/{role}/forgot-password ── */
   const handleSubmit = async () => {
     if (!email.trim()) return;
     setLoading(true);
     try {
-      await fetch("http://localhost:5000/api/auth/forgot-password", {
+      await fetch(`http://localhost:5000/api/auth/${role}/forgot-password`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ email }),
       });
       setSent(true);
     } catch {
-      setSent(true); // still show success — don't reveal email existence
+      setSent(true); // always show success — don't reveal whether email exists
     } finally {
       setLoading(false);
     }
@@ -117,26 +130,47 @@ export default function ForgotPassword() {
         display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 28px",
         background:c.navBg, borderBottom:`1px solid ${c.border}`,
         backdropFilter:"blur(14px)", WebkitBackdropFilter:"blur(14px)" }}>
+
+        {/* Logo → home */}
         <button onClick={() => navigate("/")} style={{ display:"flex", alignItems:"center", gap:9, background:"none", border:"none", color:c.text, cursor:"pointer", padding:0 }}>
           <div style={{ width:20, height:20, clipPath:"polygon(50% 0%,100% 100%,0% 100%)", background:c.text }}/>
           <span style={{ fontSize:17, fontWeight:700, letterSpacing:"-0.3px" }}>FundIQ</span>
         </button>
+
+        {/* Role badge — shows which portal this belongs to */}
+        <div style={{ display:"flex", alignItems:"center", gap:6,
+          padding:"4px 12px", borderRadius:100,
+          border:`1px solid ${accentColor}33`,
+          background:`${accentColor}11` }}>
+          <div style={{ width:6, height:6, borderRadius:"50%", background:accentColor }}/>
+          <span style={{ fontSize:12, fontFamily:"'SF Mono','Fira Code',monospace",
+            color:accentColor, letterSpacing:"0.5px" }}>
+            {roleLabel.toUpperCase()} PORTAL
+          </span>
+        </div>
+
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          {/* Theme toggle */}
           <button onClick={() => setTheme(t => t==="dark" ? "light" : "dark")}
             style={{ width:36, height:36, borderRadius:8, background:c.togBg, border:`1px solid ${c.togBd}`,
               display:"flex", alignItems:"center", justifyContent:"center", color:c.text, cursor:"pointer" }}>
             {theme==="dark" ? <SunIcon /> : <MoonIcon />}
           </button>
-          <button onClick={() => navigate("/login")}
+
+          {/* Back to role-specific login → /investor-login or /startup-login */}
+          <button onClick={() => navigate(loginPath)}
             style={{ height:36, padding:"0 16px", borderRadius:8, fontSize:13.5, fontWeight:500,
               fontFamily:"'Inter',sans-serif", color:c.text, background:"transparent",
               border:`1px solid ${c.borderHi}`, cursor:"pointer" }}>
-            Log In
+            {isInvestor ? "Investor Sign In" : "Startup Sign In"}
           </button>
-          <button onClick={() => navigate("/signup")}
-            style={{ height:36, padding:"0 18px", borderRadius:8, fontSize:13.5, fontWeight:600,
-              fontFamily:"'Inter',sans-serif", color:c.btnFillFg, background:c.btnFill, border:"none", cursor:"pointer" }}>
-            Sign Up
+
+          {/* Switch to the other portal */}
+          <button onClick={() => navigate(isInvestor ? "/startup-login" : "/investor-login")}
+            style={{ height:36, padding:"0 16px", borderRadius:8, fontSize:13.5, fontWeight:600,
+              fontFamily:"'Inter',sans-serif", color: theme==="dark" ? "#000" : "#fff",
+              background: accentColor, border:"none", cursor:"pointer" }}>
+            {isInvestor ? "Startup Portal" : "Investor Portal"}
           </button>
         </div>
       </nav>
@@ -148,6 +182,18 @@ export default function ForgotPassword() {
 
           {/* LEFT */}
           <div style={{ flex:1, paddingRight:72 }}>
+
+            {/* Role badge */}
+            <div style={{ display:"inline-flex", alignItems:"center", gap:8,
+              padding:"5px 12px", borderRadius:100, marginBottom:24,
+              border:`1px solid ${accentColor}40`, background:`${accentColor}10` }}>
+              <div style={{ width:6, height:6, borderRadius:"50%", background:accentColor }}/>
+              <span style={{ fontSize:11, fontFamily:"'SF Mono','Fira Code',monospace",
+                color:accentColor, letterSpacing:"1px", textTransform:"uppercase" }}>
+                {roleLabel} Portal
+              </span>
+            </div>
+
             <div style={{ fontFamily:"'SF Mono','Fira Code',monospace", fontSize:11,
               letterSpacing:"1.8px", textTransform:"uppercase", color:c.text3,
               marginBottom:16, display:"flex", alignItems:"center", gap:10 }}>
@@ -167,50 +213,58 @@ export default function ForgotPassword() {
           <div style={{ width:420, flexShrink:0, background:c.bgCard,
             border:`1px solid ${c.border}`, borderRadius:16, padding:"36px 36px 32px" }}>
 
-            {/* Back to sign in → /login */}
-            <button onClick={() => navigate("/login")}
+            {/* Back to role-specific login */}
+            <button onClick={() => navigate(loginPath)}
               style={{ display:"flex", alignItems:"center", gap:6, background:"none", border:"none",
                 color:c.text3, fontFamily:"'Inter',sans-serif", fontSize:13,
                 cursor:"pointer", marginBottom:28, padding:0, transition:"color .15s" }}
               onMouseEnter={e => e.currentTarget.style.color = c.text}
               onMouseLeave={e => e.currentTarget.style.color = c.text3}>
-              <IconArrowLeft /> Back to sign in
+              <IconArrowLeft />
+              Back to {isInvestor ? "Investor" : "Startup"} Sign In
             </button>
 
             {sent ? (
               /* SUCCESS STATE */
               <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", padding:"12px 0" }}>
-                <div style={{ color:c.green, marginBottom:20 }}><IconCheck /></div>
-                <h2 style={{ fontSize:20, fontWeight:800, letterSpacing:"-0.6px", color:c.text, marginBottom:10 }}>Check your inbox</h2>
+                <div style={{ color:accentColor, marginBottom:20 }}><IconCheck /></div>
+                <h2 style={{ fontSize:20, fontWeight:800, letterSpacing:"-0.6px", color:c.text, marginBottom:10 }}>
+                  Check your inbox
+                </h2>
                 <p style={{ fontSize:14, color:c.text2, lineHeight:1.75, maxWidth:300, marginBottom:24 }}>
-                  We sent a reset link to <strong style={{ color:c.text }}>{email}</strong>.<br/>It expires in 15 minutes.
+                  We sent a reset link to <strong style={{ color:c.text }}>{email}</strong>.<br/>
+                  It expires in 15 minutes.
                 </p>
-                <div style={{ width:"100%", padding:"12px 16px",
-                  background:c.greenBg, border:`1px solid ${c.greenBd}`, borderRadius:8, marginBottom:24 }}>
-                  <p style={{ fontSize:12.5, color:c.green, lineHeight:1.65, margin:0 }}>
+                <div style={{ width:"100%", padding:"12px 16px", marginBottom:24,
+                  background: isInvestor ? "rgba(99,102,241,0.06)" : "rgba(34,197,94,0.06)",
+                  border:`1px solid ${isInvestor ? "rgba(99,102,241,0.18)" : "rgba(34,197,94,0.18)"}`,
+                  borderRadius:8 }}>
+                  <p style={{ fontSize:12.5, color:accentColor, lineHeight:1.65, margin:0 }}>
                     Didn't get it? Check spam or{" "}
                     <button onClick={() => setSent(false)}
-                      style={{ background:"none", border:"none", color:c.green, fontWeight:600,
+                      style={{ background:"none", border:"none", color:accentColor, fontWeight:600,
                         cursor:"pointer", fontSize:12.5, textDecoration:"underline", padding:0 }}>
                       try again
                     </button>.
                   </p>
                 </div>
-                {/* Back to Sign In → /login */}
-                <button onClick={() => navigate("/login")}
+                {/* Back to role-specific login */}
+                <button onClick={() => navigate(loginPath)}
                   style={{ width:"100%", height:48, borderRadius:100,
-                    background:c.btnFill, color:c.btnFillFg, border:"none",
+                    background:accentColor, color:"#fff", border:"none",
                     fontFamily:"'Inter',sans-serif", fontSize:15, fontWeight:600, cursor:"pointer" }}>
-                  Back to Sign In
+                  Back to {isInvestor ? "Investor" : "Startup"} Sign In
                 </button>
               </div>
             ) : (
               /* FORM STATE */
               <>
                 <div style={{ marginBottom:28 }}>
-                  <h2 style={{ fontSize:22, fontWeight:800, letterSpacing:"-0.8px", color:c.text, marginBottom:6 }}>Forgot password?</h2>
+                  <h2 style={{ fontSize:22, fontWeight:800, letterSpacing:"-0.8px", color:c.text, marginBottom:6 }}>
+                    Forgot password?
+                  </h2>
                   <p style={{ fontSize:13.5, color:c.text2, lineHeight:1.7 }}>
-                    Enter the email linked to your account.
+                    Enter the email linked to your {roleLabel.toLowerCase()} account.
                   </p>
                 </div>
 
@@ -220,7 +274,8 @@ export default function ForgotPassword() {
                     Email address
                   </label>
                   <div style={{ position:"relative" }}>
-                    <span style={{ position:"absolute", left:13, top:"50%", transform:"translateY(-50%)", color:c.text3, display:"flex", alignItems:"center", pointerEvents:"none" }}>
+                    <span style={{ position:"absolute", left:13, top:"50%", transform:"translateY(-50%)",
+                      color:c.text3, display:"flex", alignItems:"center", pointerEvents:"none" }}>
                       <IconMail />
                     </span>
                     <input type="email" placeholder="you@company.com" value={email}
@@ -231,23 +286,25 @@ export default function ForgotPassword() {
                   </div>
                 </div>
 
-                {/* Submit → handleSubmit → POST /api/auth/forgot-password */}
+                {/* Submit → POST /api/auth/{role}/forgot-password */}
                 <button onClick={handleSubmit} disabled={loading}
                   style={{ width:"100%", height:48, borderRadius:100,
-                    background: loading ? (theme==="dark" ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.25)") : c.btnFill,
-                    color:c.btnFillFg, border:"none", fontFamily:"'Inter',sans-serif",
-                    fontSize:15, fontWeight:600, cursor: loading ? "not-allowed" : "pointer",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                    background: loading ? `${accentColor}66` : accentColor,
+                    color:"#fff", border:"none", fontFamily:"'Inter',sans-serif",
+                    fontSize:15, fontWeight:600,
+                    cursor: loading ? "not-allowed" : "pointer",
+                    display:"flex", alignItems:"center", justifyContent:"center" }}>
                   {loading ? "Sending…" : "Send Reset Link"}
                 </button>
 
                 <p style={{ marginTop:18, fontSize:12.5, color:c.text3, textAlign:"center" }}>
                   Remember your password?{" "}
-                  {/* Sign in → /login */}
-                  <button onClick={() => navigate("/login")}
-                    style={{ background:"none", border:"none", color:c.text2, fontWeight:600,
-                      cursor:"pointer", fontSize:12.5, textDecoration:"underline", textUnderlineOffset:3, padding:0 }}>
-                    Sign in
+                  {/* Back to role-specific login */}
+                  <button onClick={() => navigate(loginPath)}
+                    style={{ background:"none", border:"none", color:accentColor, fontWeight:600,
+                      cursor:"pointer", fontSize:12.5, textDecoration:"underline",
+                      textUnderlineOffset:3, padding:0 }}>
+                    {isInvestor ? "Investor Sign In" : "Startup Sign In"}
                   </button>
                 </p>
               </>
